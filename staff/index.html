@@ -6,12 +6,12 @@
     <meta name="robots" content="noindex, nofollow">
     <title>TrustTeks 員工專區 | 登入</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="staff.css">
+    <link rel="stylesheet" href="/staff/staff.css">
 </head>
 <body>
     <nav>
-        <img src="../LOGO.png" alt="TrustTeks Logo" style="height: 50px;">
-        <a href="../index_tw.html"><i class="fas fa-arrow-left"></i> 返回官網</a>
+        <img src="/LOGO.png" alt="TrustTeks Logo" style="height: 50px;">
+        <a href="/index_tw.html"><i class="fas fa-arrow-left"></i> 返回官網</a>
     </nav>
 
     <main>
@@ -37,7 +37,7 @@
         <p>&copy; TrustTeks (毅誠電子). 員工專區</p>
     </footer>
 
-    <script src="staff-auth.js"></script>
+    <script src="/staff/staff-auth.js"></script>
     <script>
         redirectIfAuthed();
 
@@ -83,7 +83,7 @@
             try {
                 const token = await verifyPassword(password);
                 setToken(token);
-                window.location.href = 'portal.html';
+                window.location.href = '/staff/portal.html';
             } catch (error) {
                 showMessage(error.message);
                 showAttemptInfo(error);

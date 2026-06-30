@@ -1,4 +1,5 @@
 const SESSION_KEY = 'trustteks_staff_token';
+const STAFF_BASE = '/staff';
 
 function getToken() {
     return sessionStorage.getItem(SESSION_KEY);
@@ -14,13 +15,13 @@ function clearToken() {
 
 function requireAuth() {
     if (!getToken()) {
-        window.location.href = 'index.html';
+        window.location.href = `${STAFF_BASE}/`;
         return false;
     }
     return true;
 }
 
-function redirectIfAuthed(target = 'portal.html') {
+function redirectIfAuthed(target = `${STAFF_BASE}/portal.html`) {
     if (getToken()) {
         window.location.href = target;
         return true;
@@ -49,5 +50,5 @@ async function verifyPassword(password) {
 
 function logout() {
     clearToken();
-    window.location.href = 'index.html';
+    window.location.href = `${STAFF_BASE}/`;
 }
