@@ -1,0 +1,9 @@
+{
+  "name": "trustteks-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TrustTeks corporate website with staff feedback API",
+  "dependencies": {
+    "nodemailer": "^6.10.1"
+  }
+}
