@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>TrustTeks 員工專區</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="staff.css">
+</head>
+<body>
+    <nav>
+        <img src="../LOGO.png" alt="TrustTeks Logo" style="height: 50px;">
+        <a href="../index_tw.html"><i class="fas fa-arrow-left"></i> 返回官網</a>
+    </nav>
+
+    <main class="portal-main">
+        <div class="card">
+            <div class="section-title">
+                <h1>員工專區</h1>
+                <div class="underline"></div>
+                <p>請選擇要使用的功能</p>
+            </div>
+
+            <div class="feature-grid">
+                <a href="feedback.html" class="feature-item">
+                    <i class="fas fa-comment-dots"></i>
+                    <span>意見反映</span>
+                </a>
+                <a href="https://trustteks.sharepoint.com/sites/TrustTeksDocuments/Shared%20Documents/Forms/AllItems.aspx" class="feature-item" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-folder-open"></i>
+                    <span>SharePoint</span>
+                </a>
+            </div>
+
+            <div class="portal-actions">
+                <button type="button" class="btn btn-secondary" id="logout-btn" style="max-width: 280px;">登出專區</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; TrustTeks (毅誠電子). 員工專區</p>
+    </footer>
+
+    <script src="staff-auth.js"></script>
+    <script>
+        requireAuth();
+        document.getElementById('logout-btn').addEventListener('click', logout);
+    </script>
+</body>
+</html>

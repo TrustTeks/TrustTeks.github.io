@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>TrustTeks 員工專區 | 登入</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="staff.css">
+</head>
+<body>
+    <nav>
+        <img src="../LOGO.png" alt="TrustTeks Logo" style="height: 50px;">
+        <a href="../index_tw.html"><i class="fas fa-arrow-left"></i> 返回官網</a>
+    </nav>
+
+    <main>
+        <div class="card">
+            <div class="section-title">
+                <h1>員工專區</h1>
+                <div class="underline"></div>
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="staff-password">專區密碼</label>
+                    <input type="password" id="staff-password" name="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn" id="login-btn">進入專區</button>
+                <div class="attempt-info" id="attempt-info"></div>
+                <div class="message error" id="login-message"></div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; TrustTeks (毅誠電子). 員工專區</p>
+    </footer>
+
+    <script src="staff-auth.js"></script>
+    <script>
+        redirectIfAuthed();
+
+        const loginForm = document.getElementById('login-form');
+        const loginMessage = document.getElementById('login-message');
+        const attemptInfo = document.getElementById('attempt-info');
+
+        function showMessage(text) {
+            loginMessage.textContent = text;
+            loginMessage.className = 'message show error';
+        }
+
+        function showAttemptInfo(error) {
+            if (!error.failedAttempts && error.failedAttempts !== 0) {
+                attemptInfo.className = 'attempt-info';
+                attemptInfo.textContent = '';
+                return;
+            }
+
+            const max = error.maxAttempts || 5;
+            const failed = error.failedAttempts;
+            const remaining = error.remainingAttempts;
+
+            if (remaining === 0) {
+                attemptInfo.textContent = `已錯誤 ${failed} / ${max} 次，帳號已暫時鎖定`;
+                attemptInfo.className = 'attempt-info show locked';
+                return;
+            }
+
+            attemptInfo.textContent = `已錯誤 ${failed} / ${max} 次，尚可嘗試 ${remaining} 次`;
+            attemptInfo.className = 'attempt-info show warning';
+        }
+
+        loginForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            loginMessage.className = 'message';
+
+            const password = document.getElementById('staff-password').value;
+            const loginBtn = document.getElementById('login-btn');
+            loginBtn.disabled = true;
+            loginBtn.textContent = '驗證中...';
+
+            try {
+                const token = await verifyPassword(password);
+                setToken(token);
+                window.location.href = 'portal.html';
+            } catch (error) {
+                showMessage(error.message);
+                showAttemptInfo(error);
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = '進入專區';
+            }
+        });
+    </script>
+</body>
+</html>

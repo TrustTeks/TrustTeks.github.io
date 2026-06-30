@@ -1,0 +1,9 @@
+{
+  "name": "trustteks-staff-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TrustTeks staff feedback API for Azure Static Web Apps",
+  "dependencies": {
+    "nodemailer": "^6.10.1"
+  }
+}

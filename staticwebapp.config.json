@@ -1,0 +1,18 @@
+{
+  "routes": [
+    {
+      "route": "/staff",
+      "rewrite": "/staff/index.html"
+    }
+  ],
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/api/*", "/staff/*", "*.{css,js,png,gif,ico,jpg,jpeg,svg,webp}"]
+  },
+  "responseOverrides": {
+    "401": {
+      "statusCode": 302,
+      "redirect": "/staff/"
+    }
+  }
+}

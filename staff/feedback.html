@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>TrustTeks 員工專區 | 意見反映</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="staff.css">
+</head>
+<body>
+    <nav>
+        <img src="../LOGO.png" alt="TrustTeks Logo" style="height: 50px;">
+        <a href="portal.html"><i class="fas fa-arrow-left"></i> 返回專區首頁</a>
+    </nav>
+
+    <main>
+        <div class="card">
+            <div class="section-title">
+                <h1>意見反映</h1>
+                <div class="underline"></div>
+                <p>歡迎提供對公司的建議，協助我們持續改善</p>
+            </div>
+
+            <div class="guideline-note">
+                <strong><i class="fas fa-circle-exclamation" style="color: #e6a800; margin-right: 6px;"></i>填寫提醒</strong>
+                <ul>
+                    <li>請以<strong>理性、建設性</strong>的方式表達意見，就事論事。</li>
+                    <li>請注意用語，勿使用<strong>謾罵、人身攻擊、歧視或不雅字詞。</strong></li>
+                    <li>本平台供內部改善參考，<strong>請勿寄發黑函、惡意中傷或捏造不實內容。</strong></li>
+                    <li>涉及個人隱私或敏感資訊時，請避免不必要揭露。</li>
+                    <li>違反上述原則的內容，公司得視情況不予處理。</li>
+                </ul>
+            </div>
+
+            <div class="privacy-note">
+                <i class="fas fa-shield-halved" style="color: var(--primary-red); margin-right: 8px;"></i>
+                本平台不記錄您的身分，僅供公司改善參考。
+            </div>
+
+            <form id="feedback-form">
+                <div class="form-group">
+                    <label for="category">分類</label>
+                    <select id="category" name="category" required>
+                        <option value="">請選擇分類</option>
+                        <option value="制度">制度</option>
+                        <option value="福利">福利</option>
+                        <option value="工作環境">工作環境</option>
+                        <option value="公司活動">公司活動</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="need-reply">是否需要回覆反映內容 <span style="color: #888; font-weight: normal;">（選填）</span></label>
+                    <select id="need-reply" name="needReply">
+                        <option value="no">不需要</option>
+                        <option value="yes">需要</option>
+                    </select>
+                </div>
+
+                <div class="form-group hidden-field" id="reply-email-group">
+                    <label for="reply-email">公司信箱</label>
+                    <input type="email" id="reply-email" name="replyEmail" placeholder="name@trustteks.com" autocomplete="email">
+                    <p class="form-hint">若需要回覆，請填寫您的公司信箱。</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="content">意見內容 <span style="color: var(--primary-red);">*</span></label>
+                    <textarea id="content" name="content" maxlength="5000" placeholder="請輸入您的意見或建議..." required></textarea>
+                    <div class="char-count"><span id="char-count">0</span> / 5000</div>
+                </div>
+
+                <button type="submit" class="btn" id="submit-btn">送出意見</button>
+                <div class="message" id="feedback-message"></div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; TrustTeks (毅誠電子). 員工專區</p>
+    </footer>
+
+    <script src="staff-auth.js"></script>
+    <script>
+        if (!requireAuth()) {
+            throw new Error('Unauthorized');
+        }
+
+        const feedbackForm = document.getElementById('feedback-form');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const contentField = document.getElementById('content');
+        const charCount = document.getElementById('char-count');
+        const needReplyField = document.getElementById('need-reply');
+        const replyEmailGroup = document.getElementById('reply-email-group');
+        const replyEmailField = document.getElementById('reply-email');
+
+        function updateReplyEmailVisibility() {
+            const needsReply = needReplyField.value === 'yes';
+            replyEmailGroup.classList.toggle('hidden-field', !needsReply);
+            replyEmailField.required = needsReply;
+            if (!needsReply) {
+                replyEmailField.value = '';
+            }
+        }
+
+        needReplyField.addEventListener('change', updateReplyEmailVisibility);
+        updateReplyEmailVisibility();
+
+        function showMessage(text, type) {
+            feedbackMessage.textContent = text;
+            feedbackMessage.className = 'message show ' + type;
+        }
+
+        async function submitFeedback(payload) {
+            const response = await fetch('/api/submit-feedback', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Staff-Token': getToken(),
+                },
+                body: JSON.stringify(payload),
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                if (response.status === 401) {
+                    logout();
+                }
+                throw new Error(data.error || '送出失敗');
+            }
+
+            return data;
+        }
+
+        feedbackForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            feedbackMessage.className = 'message';
+
+            const category = document.getElementById('category').value;
+            const needReply = needReplyField.value;
+            const replyEmail = replyEmailField.value.trim();
+            const content = contentField.value.trim();
+
+            if (!category) {
+                showMessage('請選擇分類', 'error');
+                return;
+            }
+
+            if (needReply === 'yes' && !replyEmail) {
+                showMessage('若需要回覆，請填寫公司信箱', 'error');
+                return;
+            }
+
+            if (!content) {
+                showMessage('請填寫意見內容', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '送出中...';
+
+            try {
+                const result = await submitFeedback({ category, needReply, replyEmail, content });
+                feedbackForm.reset();
+                charCount.textContent = '0';
+                updateReplyEmailVisibility();
+                showMessage(result.message || '意見已送出，感謝您的回饋', 'success');
+            } catch (error) {
+                showMessage(error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '送出意見';
+            }
+        });
+
+        contentField.addEventListener('input', () => {
+            charCount.textContent = String(contentField.value.length);
+        });
+    </script>
+</body>
+</html>
