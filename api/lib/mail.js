@@ -109,6 +109,9 @@ function escapeHtml(value) {
 module.exports = {
   VALID_CATEGORIES,
   MAX_CONTENT_LENGTH,
+  COMPANY_EMAIL_PATTERN,
+  getTransporter,
+  escapeHtml,
   validateFeedback,
   sendFeedbackEmail,
 };
