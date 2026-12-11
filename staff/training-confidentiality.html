@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>TrustTeks 員工專區 | 保密意識宣導</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body>
+    <nav>
+        <img src="/LOGO.png" alt="TrustTeks Logo" style="height: 50px;">
+        <a href="/staff/training.html"><i class="fas fa-arrow-left"></i> 返回教育訓練</a>
+    </nav>
+
+    <main class="wide-main">
+        <div class="card">
+            <div class="section-title">
+                <h1>保密意識宣導</h1>
+                <div class="underline"></div>
+                <p>請先觀看宣導影片與簡報，再完成下方測驗</p>
+            </div>
+
+            <div class="video-wrap">
+                <video controls preload="metadata" controlsList="nodownload" oncontextmenu="return false;">
+                    <source src="/staff/media/confidentiality-20261211.mp4" type="video/mp4">
+                    您的瀏覽器不支援影片播放。
+                </video>
+                <p>毅誠電子企業保密規範</p>
+            </div>
+
+            <h2 class="sub-heading"><i class="fas fa-chalkboard"></i> 員工保密意識宣導簡報</h2>
+            <div id="confidentiality-slides"></div>
+
+            <section class="quiz-section" id="quiz-section">
+                <h2 id="quiz-title">員工保密意識宣導測驗</h2>
+                <p id="quiz-intro">每次隨機出 5 題，每題 20 分，80 分以上通過；未達 80 分需再作答 5 題新題目。</p>
+                <div id="quiz-root"><p style="color:#888;">測驗載入中...</p></div>
+                <div class="message" id="quiz-message"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; TrustTeks (毅誠電子). 員工專區</p>
+    </footer>
+
+    <script src="/staff/staff-auth.js"></script>
+    <script src="/staff/slide-viewer.js"></script>
+    <script>
+        if (!requireAuth()) {
+            throw new Error('Unauthorized');
+        }
+
+        initSlideViewer(document.getElementById('confidentiality-slides'), {
+            basePath: '/staff/media/confidentiality',
+            total: 11,
+            ext: 'jpg',
+            title: '員工保密意識宣導簡報',
+        });
+
+        const root = document.getElementById('quiz-root');
+        const messageBox = document.getElementById('quiz-message');
+        const COMPANY_EMAIL = /^[^\s@]+@trustteks\.com$/i;
+
+        const state = {
+            quiz: null,
+            step: 0,
+            name: '',
+            email: '',
+            answers: {},
+            attempt: 1,
+            usedIds: [],
+            submitting: false,
+        };
+
+        function el(tag, attrs = {}, children = []) {
+            const node = document.createElement(tag);
+            Object.entries(attrs).forEach(([key, value]) => {
+                if (key === 'class') node.className = value;
+                else if (key === 'text') node.textContent = value;
+                else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+                else node.setAttribute(key, value);
+            });
+            children.forEach((child) => child && node.appendChild(child));
+            return node;
+        }
+
+        function showMessage(text, type = 'error') {
+            messageBox.textContent = text;
+            messageBox.className = `message show ${type}`;
+        }
+
+        function clearMessage() {
+            messageBox.className = 'message';
+            messageBox.textContent = '';
+        }
+
+        async function api(method, body, query = '') {
+            const response = await fetch(`/api/confidentiality-quiz${query}`, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Staff-Token': getToken(),
+                },
+                body: body ? JSON.stringify(body) : undefined,
+            });
+            const data = await response.json().catch(() => ({}));
+            if (response.status === 401) {
+                logout();
+            }
+            if (!response.ok) {
+                throw new Error(data.error || '系統錯誤，請稍後再試');
+            }
+            return data;
+        }
+
+        function totalSteps() {
+            return state.quiz.questions.length + 1;
+        }
+
+        function renderProgress() {
+            const total = state.quiz.questions.length;
+            const current = state.step;
+            const percent = Math.round((current / total) * 100);
+            const bar = el('span');
+            bar.style.width = `${percent}%`;
+            return [
+                el('div', { class: 'quiz-progress' }, [
+                    el('span', { text: current === 0 ? '作答者資料' : `${state.attempt > 1 ? `第 ${state.attempt} 次測驗・` : ''}第 ${current} / ${total} 題` }),
+                    el('span', { text: `${percent}%` }),
+                ]),
+                el('div', { class: 'quiz-progress-bar' }, [bar]),
+            ];
+        }
+
+        function renderInfoStep() {
+            const nameInput = el('input', { type: 'text', id: 'quiz-name', maxlength: '50', placeholder: '請輸入姓名' });
+            nameInput.value = state.name;
+            nameInput.addEventListener('input', () => { state.name = nameInput.value; });
+
+            const emailInput = el('input', { type: 'email', id: 'quiz-email', placeholder: 'name@trustteks.com', autocomplete: 'email' });
+            emailInput.value = state.email;
+            emailInput.addEventListener('input', () => { state.email = emailInput.value; });
+
+            return el('div', { class: 'quiz-card' }, [
+                el('span', { class: 'quiz-label', text: '開始之前' }),
+                el('p', { class: 'quiz-prompt', text: '請填寫作答者資料，測驗結果將寄送給管理部門。' }),
+                el('div', { class: 'form-group' }, [
+                    el('label', { for: 'quiz-name', text: '姓名' }),
+                    nameInput,
+                ]),
+                el('div', { class: 'form-group' }, [
+                    el('label', { for: 'quiz-email', text: '公司信箱' }),
+                    emailInput,
+                ]),
+            ]);
+        }
+
+        function renderQuestionStep(question) {
+            const card = el('div', { class: 'quiz-card' }, [
+                el('span', { class: 'quiz-label', text: question.label }),
+                el('p', { class: 'quiz-prompt', text: question.prompt }),
+            ]);
+
+            const isMultiple = question.type === 'multiple';
+            const selected = new Set(state.answers[question.id] || []);
+            const list = el('div', { class: 'quiz-options' });
+
+            question.options.forEach((option) => {
+                const input = el('input', {
+                    type: isMultiple ? 'checkbox' : 'radio',
+                    name: question.id,
+                    value: option.key,
+                });
+                input.checked = selected.has(option.key);
+
+                const label = el('label', { class: `quiz-option${input.checked ? ' selected' : ''}` }, [
+                    input,
+                    el('span', { class: 'option-key', text: option.key }),
+                    el('span', { text: option.text }),
+                ]);
+
+                input.addEventListener('change', () => {
+                    if (isMultiple) {
+                        if (input.checked) selected.add(option.key);
+                        else selected.delete(option.key);
+                    } else {
+                        selected.clear();
+                        selected.add(option.key);
+                    }
+                    state.answers[question.id] = [...selected];
+                    list.querySelectorAll('.quiz-option').forEach((node) => {
+                        node.classList.toggle('selected', node.querySelector('input').checked);
+                    });
+                });
+
+                list.appendChild(label);
+            });
+
+            card.appendChild(list);
+            return card;
+        }
+
+        function validateStep() {
+            if (state.step === 0) {
+                if (!state.name.trim()) return '請填寫姓名';
+                if (!COMPANY_EMAIL.test(state.email.trim())) return '請填寫有效的公司信箱（例如：name@trustteks.com）';
+                return null;
+            }
+            const question = state.quiz.questions[state.step - 1];
+            const answer = state.answers[question.id];
+            return answer && answer.length ? null : '請選擇答案';
+        }
+
+        function renderQuiz() {
+            root.replaceChildren();
+            renderProgress().forEach((node) => root.appendChild(node));
+
+            const isLast = state.step === totalSteps() - 1;
+            const card = state.step === 0
+                ? renderInfoStep()
+                : renderQuestionStep(state.quiz.questions[state.step - 1]);
+            root.appendChild(card);
+
+            const nav = el('div', { class: 'quiz-nav' });
+            if (state.step > (state.attempt > 1 ? 1 : 0)) {
+                nav.appendChild(el('button', {
+                    type: 'button',
+                    class: 'btn btn-secondary',
+                    text: '上一題',
+                    onclick: () => { clearMessage(); state.step -= 1; renderQuiz(); },
+                }));
+            } else {
+                nav.appendChild(el('span', { class: 'spacer' }));
+            }
+
+            const nextBtn = el('button', {
+                type: 'button',
+                class: 'btn',
+                text: state.step === 0 ? '開始測驗' : (isLast ? '送出測驗' : '下一題'),
+                onclick: () => {
+                    const error = validateStep();
+                    if (error) {
+                        showMessage(error);
+                        return;
+                    }
+                    clearMessage();
+                    if (isLast) {
+                        submitQuiz(nextBtn);
+                    } else {
+                        state.step += 1;
+                        renderQuiz();
+                    }
+                },
+            });
+            nav.appendChild(nextBtn);
+            root.appendChild(nav);
+        }
+
+        function formatKeys(keys) {
+            return keys.map((k) => `(${k})`).join('、');
+        }
+
+        function renderExplanation(explanation) {
+            const box = el('div', { class: 'explanation' }, [el('strong', { text: '詳解：' })]);
+            if (explanation.intro) box.appendChild(el('p', { text: explanation.intro }));
+            if (explanation.points.length) {
+                box.appendChild(el('ul', {}, explanation.points.map((p) => el('li', { text: p }))));
+            }
+            if (explanation.outro) box.appendChild(el('p', { text: explanation.outro }));
+            return box;
+        }
+
+        function renderResults(result) {
+            root.replaceChildren();
+
+            root.appendChild(el('div', { class: `result-summary ${result.passed ? 'passed' : 'failed'}` }, [
+                el('div', { class: 'score' }, [
+                    document.createTextNode(String(result.score)),
+                    el('small', { text: ` / ${result.maxScore}` }),
+                ]),
+                el('p', { class: 'result-status', text: result.passed ? '恭喜通過測驗！' : `未達 ${result.passScore} 分，請再作答 5 題新題目` }),
+                el('p', { text: `第 ${state.attempt} 次測驗結果已寄送給管理部門。` }),
+            ]));
+
+            result.results.forEach((item) => {
+                const status = item.correct ? 'correct' : 'incorrect';
+                const card = el('div', { class: `result-card ${status}` }, [
+                    el('span', { class: 'badge', text: item.correct ? '答對' : '答錯' }),
+                    el('h3', { text: item.label }),
+                    el('p', { text: item.prompt }),
+                ]);
+
+                const optionText = (key) => {
+                    const option = item.options.find((o) => o.key === key);
+                    return option ? `(${key}) ${option.text}` : `(${key})`;
+                };
+                card.appendChild(el('p', { class: 'answer-line', text: `您的答案：${item.yourAnswer.map(optionText).join('；')}` }));
+                card.appendChild(el('p', { class: 'answer-line', text: `正確答案：${formatKeys(item.correctAnswer)}` }));
+
+                card.appendChild(renderExplanation(item.explanation));
+                root.appendChild(card);
+            });
+
+            const nav = el('div', { class: 'quiz-nav' }, [el('span', { class: 'spacer' })]);
+            if (result.passed) {
+                nav.appendChild(el('a', { class: 'btn', href: '/staff/training.html', text: '返回教育訓練' }));
+            } else {
+                const retryBtn = el('button', {
+                    type: 'button',
+                    class: 'btn',
+                    text: '再測一次（5 題新題目）',
+                    onclick: () => startNextRound(retryBtn),
+                });
+                nav.appendChild(retryBtn);
+            }
+            root.appendChild(nav);
+
+            document.getElementById('quiz-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function loadRound() {
+            const query = state.usedIds.length ? `?exclude=${encodeURIComponent(state.usedIds.join(','))}` : '';
+            const data = await api('GET', null, query);
+            state.quiz = data.quiz;
+            state.answers = {};
+            document.getElementById('quiz-title').textContent = data.quiz.title;
+        }
+
+        async function startNextRound(button) {
+            button.disabled = true;
+            button.textContent = '載入中...';
+            try {
+                state.attempt += 1;
+                await loadRound();
+                state.step = 1;
+                renderQuiz();
+                document.getElementById('quiz-section').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                state.attempt -= 1;
+                showMessage(error.message);
+                button.disabled = false;
+                button.textContent = '再測一次（5 題新題目）';
+            }
+        }
+
+        async function submitQuiz(button) {
+            if (state.submitting) return;
+            state.submitting = true;
+            button.disabled = true;
+            button.textContent = '送出中...';
+
+            try {
+                const questionIds = state.quiz.questions.map((q) => q.id);
+                const result = await api('POST', {
+                    name: state.name.trim(),
+                    email: state.email.trim(),
+                    attempt: state.attempt,
+                    questionIds,
+                    answers: state.answers,
+                });
+                state.usedIds = [...new Set([...state.usedIds, ...questionIds])];
+                if (state.usedIds.length >= state.quiz.bankSize) state.usedIds = [];
+                renderResults(result);
+            } catch (error) {
+                showMessage(error.message);
+                button.disabled = false;
+                button.textContent = '送出測驗';
+            } finally {
+                state.submitting = false;
+            }
+        }
+
+        loadRound()
+            .then(() => renderQuiz())
+            .catch((error) => {
+                root.replaceChildren();
+                showMessage(error.message);
+            });
+    </script>
+</body>
+</html>

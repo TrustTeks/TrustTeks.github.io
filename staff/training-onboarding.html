@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>TrustTeks 員工專區 | 新人訓練</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body>
+    <nav>
+        <img src="/LOGO.png" alt="TrustTeks Logo" style="height: 50px;">
+        <a href="/staff/training.html"><i class="fas fa-arrow-left"></i> 返回教育訓練</a>
+    </nav>
+
+    <main class="wide-main">
+        <div class="card">
+            <div class="section-title">
+                <h1>新人訓練</h1>
+                <div class="underline"></div>
+                <p>認識公司、工作日常與福利制度</p>
+            </div>
+
+            <div class="video-wrap">
+                <video controls preload="metadata" controlsList="nodownload" oncontextmenu="return false;">
+                    <source src="/staff/media/onboarding-20261211.mp4" type="video/mp4">
+                    您的瀏覽器不支援影片播放。
+                </video>
+                <p>毅誠電子首日生存指南</p>
+            </div>
+
+            <h2 class="sub-heading"><i class="fas fa-chalkboard"></i> 新人訓練簡報</h2>
+            <div id="onboarding-slides"></div>
+
+            <p class="table-note">可使用鍵盤左右方向鍵切換頁面；手機上可左右滑動。</p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; TrustTeks (毅誠電子). 員工專區</p>
+    </footer>
+
+    <script src="/staff/staff-auth.js"></script>
+    <script src="/staff/slide-viewer.js"></script>
+    <script>
+        requireAuth();
+
+        const SP_HR = 'https://trustteks.sharepoint.com/:f:/r/sites/TrustTeksDocuments/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FTrustTeksDocuments%2FShared%20Documents%2FHuman%20Resources&p=true&share=cgoa%2DvKpay9EQpiULJsNhUfHEgUD2%2D50q%5FbnYwXX1HPW02yoqQ';
+
+        initSlideViewer(document.getElementById('onboarding-slides'), {
+            basePath: '/staff/media/onboarding',
+            total: 25,
+            ext: 'png',
+            title: '新人訓練簡報',
+            links: {
+                16: [
+                    { text: '作燴訂餐平台（台北）', url: 'https://www.zoheyeats-sys.com.tw/c/building/270' },
+                    { text: '芒果樹使用教學(通用版).pdf', url: 'https://trustteks.sharepoint.com/:b:/r/sites/TrustTeksDocuments/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FTrustTeksDocuments%2FShared%20Documents%2FHuman%20Resources%2F%E5%AE%A3%E5%B0%8E%E8%B3%87%E6%96%99%2F%E8%8A%92%E6%9E%9C%E6%A8%B9%E4%BD%BF%E7%94%A8%E6%95%99%E5%AD%B8%28%E9%80%9A%E7%94%A8%E7%89%88%29%2Epdf&parent=%2Fsites%2FTrustTeksDocuments%2FShared%20Documents%2FHuman%20Resources%2F%E5%AE%A3%E5%B0%8E%E8%B3%87%E6%96%99&p=true&share=cQqIqgim%5FpulSZxwpYVkLfkhEgUDKQiPoW2SmRO6jZR1S8IOgg' }
+                ],
+                21: [
+                    { text: '104 企業大師登入入口', url: 'https://marketing.pro.104.com.tw' },
+                    { text: '104企業大師 SOP 登入_請假_薪資袋 費用報銷.pdf', url: 'https://trustteks.sharepoint.com/:b:/r/sites/TrustTeksDocuments/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FTrustTeksDocuments%2FShared%20Documents%2FHuman%20Resources%2F%E5%AE%A3%E5%B0%8E%E8%B3%87%E6%96%99%2F104%E4%BC%81%E6%A5%AD%E5%A4%A7%E5%B8%AB%20SOP%20%20%E7%99%BB%E5%85%A5%5F%E8%AB%8B%E5%81%87%5F%E8%96%AA%E8%B3%87%E8%A2%8B%20%E8%B2%BB%E7%94%A8%E5%A0%B1%E9%8A%B7%2Epdf&parent=%2Fsites%2FTrustTeksDocuments%2FShared%20Documents%2FHuman%20Resources%2F%E5%AE%A3%E5%B0%8E%E8%B3%87%E6%96%99&p=true&share=cQqyt%2DFqVU0tTKJpYBhwtFdmEgUDVF1IrzA52WRLoSinnvdSvQ' }
+                ],
+                22: [
+                    { text: '管理辦法、表單及行事曆（SharePoint Human Resources）', url: SP_HR },
+                    { text: '保密意識宣導（影片與測驗）', url: '/staff/training-confidentiality.html' }
+                ],
+                24: [
+                    { text: '員工專區 意見反映', url: '/staff/feedback.html' }
+                ]
+            }
+        });
+    </script>
+</body>
+</html>
